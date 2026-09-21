@@ -2,6 +2,19 @@
 
 ---
 
+## Deployment 2026-09-21
+
+### ThirdParty portal deployed to production
+
+- Git repo created: https://github.com/Abednehme-coder/third_party.git
+- Cloned on server: `/srv/saida_municipality/Municipality_Eservices_ThirdParty`
+- `docker-compose.yml` on server: added `third-party-frontend` service on port 5175
+- `update.sh` on server: added `[Municipality_Eservices_ThirdParty]=third-party-frontend` to REPO_SVC map
+- Local `docker-compose.yml` + `deploy.sh` updated to match
+- Container: `saida_municipality-third-party-frontend-1` — healthy, `0.0.0.0:5175->80/tcp`
+
+---
+
 ## Session 2026-09-21
 
 ### Task 0 — Pre-session gap fixes (from HANDOVER.md)
