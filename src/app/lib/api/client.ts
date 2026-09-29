@@ -1,5 +1,9 @@
 const TOKEN_KEY = "tp_access";
 
+// Backend origin, inlined at build time (Dockerfile build arg). Empty in local
+// dev, where relative /api paths go through the Vite dev-server proxy.
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
+
 export class ApiError extends Error {
   status: number;
   payload: unknown;
@@ -68,7 +72,10 @@ export async function apiRequest<TResponse = unknown, TBody = unknown>({
     if (token) headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(path, {
+  // Absolute URLs (e.g. DRF pagination `next` links) are used as-is.
+  const url = /^https?:\/\//.test(path) ? path : `${API_BASE_URL}${path}`;
+
+  const response = await fetch(url, {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,

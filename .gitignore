@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+*.log
+.DS_Store
+
+# Environment files — production values live only on the VPS.
+.env
+.env.*
+!.env.example

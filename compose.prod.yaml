@@ -1,0 +1,29 @@
+# Production Compose for the shared VPS (see CLAUDE.md Section 0).
+# Static SPA served by this container's own nginx; the shared VPS Nginx
+# terminates TLS for providers.saida.gov.lb and proxies to the
+# third-party-app alias on the external `proxy` network. No database.
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Baked into the bundle at build time; read from the server-side .env.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:?VITE_API_BASE_URL must be set in .env}
+
+    restart: unless-stopped
+
+    networks:
+      proxy:
+        aliases:
+          - third-party-app
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  proxy:
+    external: true

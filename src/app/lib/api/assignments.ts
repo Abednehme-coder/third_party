@@ -30,7 +30,7 @@ export async function listAssignments(search?: string): Promise<Assignment[]> {
   let path: string | null = `/api/health/third-party/assignments/?${params}`;
 
   while (path) {
-    const data = await apiRequest<PaginatedResponse>({ path, method: "GET", auth: true });
+    const data: PaginatedResponse = await apiRequest<PaginatedResponse>({ path, method: "GET", auth: true });
     all.push(...data.results.map(mapAssignment));
     path = data.next;
   }
