@@ -130,13 +130,8 @@ function AssignmentCard({
     if (!selectedMode) return;
     setLoading(true);
     try {
-      await handoverItem(item.itemType, item.id, selectedMode);
-      onUpdate({
-        ...item,
-        paymentMode: selectedMode,
-        receivedAt: new Date(),
-        caseStatus: "closed",
-      });
+      const updated = await handoverItem(item.itemType, item.id, selectedMode);
+      onUpdate(updated);
       toast.success(s.handoverSuccess);
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : s.errorGeneric;
@@ -149,8 +144,8 @@ function AssignmentCard({
   async function handleMarkPaid() {
     setLoading(true);
     try {
-      await markPaid(item.itemType, item.id);
-      onUpdate({ ...item, paidAt: new Date(), caseStatus: "closed" });
+      const updated = await markPaid(item.itemType, item.id);
+      onUpdate(updated);
       toast.success(s.markPaidSuccess);
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : s.errorGeneric;
