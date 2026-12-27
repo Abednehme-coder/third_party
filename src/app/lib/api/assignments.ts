@@ -41,9 +41,14 @@ export async function listAssignments(search?: string): Promise<Assignment[]> {
 // The backend answers both actions below with the new case_status only.
 type StatusResponse = { case_status: CaseStatus };
 
-/** The dates the backend recorded; empty if they cannot be read, as the action itself succeeded. */
+const DATE_LOOKUP_TIMEOUT_MS = 3000;
+
+/** The dates the backend recorded; empty if they cannot be read in time, as the action itself succeeded. */
 async function recordedDates(item: Assignment): Promise<Pick<Assignment, "receivedAt" | "paidAt">> {
-  const listed = await listAssignments(item.referenceNumber).catch(() => []);
+  const listed = await Promise.race([
+    listAssignments(item.referenceNumber).catch(() => []),
+    new Promise<Assignment[]>((resolve) => setTimeout(() => resolve([]), DATE_LOOKUP_TIMEOUT_MS)),
+  ]);
   const saved = listed.find((a) => a.id === item.id && a.itemType === item.itemType);
   return { receivedAt: saved?.receivedAt ?? item.receivedAt, paidAt: saved?.paidAt ?? item.paidAt };
 }

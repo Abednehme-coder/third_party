@@ -77,6 +77,14 @@ test("a recorded handover still succeeds when its date cannot be read back", asy
   assert.equal(updated.receivedAt, null);
 });
 
+test("a recorded handover does not wait for a date lookup that stalls", { timeout: 6000 }, async () => {
+  globalThis.fetch = async (_url, { method }) =>
+    method === "POST" ? new Response(JSON.stringify({ case_status: "open" })) : new Promise(() => {});
+  const updated = await assignments.handoverItem(item, "cooperative");
+  assert.equal(updated.caseStatus, "open");
+  assert.equal(updated.receivedAt, null);
+});
+
 test("local development talks to a local backend", () => {
   const { target } = vite.config.server.proxy["/api"];
   assert.equal(new URL(target).hostname, "127.0.0.1");
