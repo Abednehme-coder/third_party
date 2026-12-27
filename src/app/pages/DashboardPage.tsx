@@ -103,7 +103,7 @@ const STATUS_CLASSES: Record<CaseStatus, string> = {
   closed: "bg-emerald-100 text-emerald-700",
 };
 
-function AssignmentCard({
+export function AssignmentCard({
   item,
   onUpdate,
 }: {
@@ -130,7 +130,7 @@ function AssignmentCard({
     if (!selectedMode) return;
     setLoading(true);
     try {
-      const updated = await handoverItem(item.itemType, item.id, selectedMode);
+      const updated = await handoverItem(item, selectedMode);
       onUpdate(updated);
       toast.success(s.handoverSuccess);
     } catch (err) {
@@ -144,7 +144,7 @@ function AssignmentCard({
   async function handleMarkPaid() {
     setLoading(true);
     try {
-      const updated = await markPaid(item.itemType, item.id);
+      const updated = await markPaid(item);
       onUpdate(updated);
       toast.success(s.markPaidSuccess);
     } catch (err) {

@@ -1,5 +1,5 @@
 import { apiRequest } from "./client";
-import type { Assignment, ItemType, PaymentMode } from "@/app/types";
+import type { Assignment, CaseStatus, PaymentMode } from "@/app/types";
 
 type Dto = Record<string, unknown>;
 
@@ -38,27 +38,38 @@ export async function listAssignments(search?: string): Promise<Assignment[]> {
   return all;
 }
 
-export async function handoverItem(
-  type: ItemType,
-  id: string,
-  paymentMode: PaymentMode,
-): Promise<Assignment> {
-  const d = await apiRequest<Dto>({
-    path: `/api/health/third-party/${type}/${id}/handover/`,
+// The backend answers both actions below with the new case_status only.
+type StatusResponse = { case_status: CaseStatus };
+
+const DATE_LOOKUP_TIMEOUT_MS = 3000;
+
+/** The dates the backend recorded; empty if they cannot be read in time, as the action itself succeeded. */
+async function recordedDates(item: Assignment): Promise<Pick<Assignment, "receivedAt" | "paidAt">> {
+  const listed = await Promise.race([
+    listAssignments(item.referenceNumber).catch(() => []),
+    new Promise<Assignment[]>((resolve) => setTimeout(() => resolve([]), DATE_LOOKUP_TIMEOUT_MS)),
+  ]);
+  const saved = listed.find((a) => a.id === item.id && a.itemType === item.itemType);
+  return { receivedAt: saved?.receivedAt ?? item.receivedAt, paidAt: saved?.paidAt ?? item.paidAt };
+}
+
+export async function handoverItem(item: Assignment, paymentMode: PaymentMode): Promise<Assignment> {
+  const d = await apiRequest<StatusResponse>({
+    path: `/api/health/third-party/${item.itemType}/${item.id}/handover/`,
     method: "POST",
     auth: true,
     body: { payment_mode: paymentMode },
   });
-  return mapAssignment(d);
+  return { ...item, caseStatus: d.case_status, paymentMode, ...(await recordedDates(item)) };
 }
 
-export async function markPaid(type: ItemType, id: string): Promise<Assignment> {
-  const d = await apiRequest<Dto>({
-    path: `/api/health/third-party/${type}/${id}/mark-paid/`,
+export async function markPaid(item: Assignment): Promise<Assignment> {
+  const d = await apiRequest<StatusResponse>({
+    path: `/api/health/third-party/${item.itemType}/${item.id}/mark-paid/`,
     method: "POST",
     auth: true,
   });
-  return mapAssignment(d);
+  return { ...item, caseStatus: d.case_status, ...(await recordedDates(item)) };
 }
 
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {

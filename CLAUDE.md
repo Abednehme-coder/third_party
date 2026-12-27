@@ -42,8 +42,8 @@ Additional project-specific facts:
 - **Backend calls**: the browser calls the backend directly at `VITE_API_BASE_URL` (`https://api.saida.gov.lb`). It is a **build-time** value (Docker build arg from the server-side `.env`, see `compose.prod.yaml`); changing it requires a rebuild. The image build fails if it is empty. Its origin is also written into the CSP `connect-src` (`security-headers.conf`, rendered by the `Dockerfile`).
 - **Backend dependency**: `https://providers.saida.gov.lb` must be in the backend's `CORS_ALLOWED_ORIGINS` (municipality-api `.env` on the VPS), or every API call fails in the browser.
 - **Security headers** live in `security-headers.conf` and are `include`d in every nginx location that sets its own `add_header` (nginx drops inherited headers otherwise). Keep that pattern when adding locations.
-- **Local dev**: `npm run dev` (port 5175); leave `VITE_API_BASE_URL` unset so relative `/api` calls go through the Vite dev-server proxy (`vite.config.ts`).
-- **Checks**: `npm run typecheck`, `npm run build`. There is no lint or test script.
+- **Local dev**: `npm run dev` (port 5175); leave `VITE_API_BASE_URL` unset so relative `/api` calls go through the Vite dev-server proxy (`vite.config.ts`) to a backend on `http://127.0.0.1:8000`.
+- **Checks**: `npm run typecheck`, `npm test`, `npm run build`. There is no lint script.
 - **Deployment**: this project has `deploy.config.sh` at its repo root, sourced automatically by the generic deployment wizard at `../../scripts/vps-host.sh` (relative to this repo inside `quantum/saida/`). The full runbook is at `../../docs/VPS_PRODUCTION_DEPLOYMENT_RUNBOOK.md`; the Saida-stack steps are in `../DEPLOYMENT_GUIDE.md`.
 
 ---

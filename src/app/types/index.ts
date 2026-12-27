@@ -1,6 +1,10 @@
 export type CaseStatus = "pending" | "open" | "closed";
 export type PaymentMode = "cooperative" | "insurance";
-export type ItemType = "medication" | "examination" | "direct";
+export type ItemType =
+  | "prescription_medication"
+  | "prescription_examination"
+  | "direct_medication"
+  | "direct_examination";
 
 export interface Assignment {
   id: string;
