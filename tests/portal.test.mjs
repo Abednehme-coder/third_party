@@ -85,6 +85,20 @@ test("a recorded handover does not wait for a date lookup that stalls", { timeou
   assert.equal(updated.receivedAt, null);
 });
 
+test("a direct examination offers payment and handover like any other item", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { AssignmentCard } = await vite.ssrLoadModule("/src/app/pages/DashboardPage.tsx");
+  const { LanguageProvider } = await vite.ssrLoadModule("/src/app/contexts/LanguageContext.tsx");
+  globalThis.localStorage.getItem = () => "en";
+  const render = (itemType) => {
+    const card = createElement(AssignmentCard, { item: { ...item, itemType }, onUpdate() {} });
+    return renderToStaticMarkup(createElement(LanguageProvider, null, card));
+  };
+  assert.match(render("direct_examination"), /Handover/);
+  assert.equal(render("direct_examination"), render("direct_medication"));
+});
+
 test("local development talks to a local backend", () => {
   const { target } = vite.config.server.proxy["/api"];
   assert.equal(new URL(target).hostname, "127.0.0.1");

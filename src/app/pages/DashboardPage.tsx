@@ -103,7 +103,7 @@ const STATUS_CLASSES: Record<CaseStatus, string> = {
   closed: "bg-emerald-100 text-emerald-700",
 };
 
-function AssignmentCard({
+export function AssignmentCard({
   item,
   onUpdate,
 }: {
@@ -176,11 +176,7 @@ function AssignmentCard({
         </span>
       </div>
 
-      {item.caseStatus === "pending" && item.itemType === "direct_examination" && (
-        <p className="pt-2 border-t border-slate-100 text-xs text-slate-500">{s.directExaminationNote}</p>
-      )}
-
-      {item.caseStatus === "pending" && item.itemType !== "direct_examination" && (
+      {item.caseStatus === "pending" && (
         <div className="space-y-2 pt-1 border-t border-slate-100">
           <p className="text-xs font-medium text-slate-600">{s.paymentLabel}</p>
           <div className="flex gap-2">

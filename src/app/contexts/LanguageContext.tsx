@@ -83,7 +83,6 @@ export const DASHBOARD_STRINGS: Record<Language, {
   markPaidSuccess: string;
   insuranceDone: string;
   cooperativePaid: string;
-  directExaminationNote: string;
   errorGeneric: string;
 }> = {
   ar: {
@@ -115,7 +114,6 @@ export const DASHBOARD_STRINGS: Record<Language, {
     markPaidSuccess: "تم تسجيل الدفع",
     insuranceDone: "تأمين — منتهي",
     cooperativePaid: "تعاوني — مدفوع",
-    directExaminationNote: "فحص مضاف مباشرة من البلدية. لا يُسجَّل إجراؤه في هذه البوابة.",
     errorGeneric: "حدث خطأ",
   },
   en: {
@@ -147,7 +145,6 @@ export const DASHBOARD_STRINGS: Record<Language, {
     markPaidSuccess: "Payment recorded",
     insuranceDone: "Insurance — closed",
     cooperativePaid: "Cooperative — paid",
-    directExaminationNote: "Examination added directly by the municipality. This portal does not record its completion.",
     errorGeneric: "An error occurred",
   },
   fr: {
@@ -179,7 +176,6 @@ export const DASHBOARD_STRINGS: Record<Language, {
     markPaidSuccess: "Paiement enregistré",
     insuranceDone: "Assurance — clôturé",
     cooperativePaid: "Coopératif — payé",
-    directExaminationNote: "Examen ajouté directement par la municipalité. Sa réalisation n'est pas enregistrée dans ce portail.",
     errorGeneric: "Une erreur s'est produite",
   },
 };
