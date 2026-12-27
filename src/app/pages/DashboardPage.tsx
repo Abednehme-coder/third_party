@@ -130,7 +130,7 @@ function AssignmentCard({
     if (!selectedMode) return;
     setLoading(true);
     try {
-      const updated = await handoverItem(item.itemType, item.id, selectedMode);
+      const updated = await handoverItem(item, selectedMode);
       onUpdate(updated);
       toast.success(s.handoverSuccess);
     } catch (err) {
@@ -144,7 +144,7 @@ function AssignmentCard({
   async function handleMarkPaid() {
     setLoading(true);
     try {
-      const updated = await markPaid(item.itemType, item.id);
+      const updated = await markPaid(item);
       onUpdate(updated);
       toast.success(s.markPaidSuccess);
     } catch (err) {
@@ -176,7 +176,11 @@ function AssignmentCard({
         </span>
       </div>
 
-      {item.caseStatus === "pending" && (
+      {item.caseStatus === "pending" && item.itemType === "direct_examination" && (
+        <p className="pt-2 border-t border-slate-100 text-xs text-slate-500">{s.directExaminationNote}</p>
+      )}
+
+      {item.caseStatus === "pending" && item.itemType !== "direct_examination" && (
         <div className="space-y-2 pt-1 border-t border-slate-100">
           <p className="text-xs font-medium text-slate-600">{s.paymentLabel}</p>
           <div className="flex gap-2">

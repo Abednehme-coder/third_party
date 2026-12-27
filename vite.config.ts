@@ -8,7 +8,7 @@ export default defineConfig({
     port: 5175,
     proxy: {
       "/api": {
-        target: "https://api.municipality.quantumlab.codes",
+        target: "http://127.0.0.1:8000",
         changeOrigin: true,
       },
     },
