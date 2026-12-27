@@ -41,6 +41,13 @@ export async function listAssignments(search?: string): Promise<Assignment[]> {
 // The backend answers both actions below with the new case_status only.
 type StatusResponse = { case_status: CaseStatus };
 
+/** The dates the backend recorded; empty if they cannot be read, as the action itself succeeded. */
+async function recordedDates(item: Assignment): Promise<Pick<Assignment, "receivedAt" | "paidAt">> {
+  const listed = await listAssignments(item.referenceNumber).catch(() => []);
+  const saved = listed.find((a) => a.id === item.id && a.itemType === item.itemType);
+  return { receivedAt: saved?.receivedAt ?? item.receivedAt, paidAt: saved?.paidAt ?? item.paidAt };
+}
+
 export async function handoverItem(item: Assignment, paymentMode: PaymentMode): Promise<Assignment> {
   const d = await apiRequest<StatusResponse>({
     path: `/api/health/third-party/${item.itemType}/${item.id}/handover/`,
@@ -48,7 +55,7 @@ export async function handoverItem(item: Assignment, paymentMode: PaymentMode): 
     auth: true,
     body: { payment_mode: paymentMode },
   });
-  return { ...item, caseStatus: d.case_status, paymentMode, receivedAt: new Date() };
+  return { ...item, caseStatus: d.case_status, paymentMode, ...(await recordedDates(item)) };
 }
 
 export async function markPaid(item: Assignment): Promise<Assignment> {
@@ -57,7 +64,7 @@ export async function markPaid(item: Assignment): Promise<Assignment> {
     method: "POST",
     auth: true,
   });
-  return { ...item, caseStatus: d.case_status, paidAt: new Date() };
+  return { ...item, caseStatus: d.case_status, ...(await recordedDates(item)) };
 }
 
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {

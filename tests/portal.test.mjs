@@ -34,27 +34,47 @@ const item = {
   createdAt: new Date("2026-01-01"),
 };
 
-// The backend answers handover and mark-paid with the new status only.
-function answerWith(caseStatus) {
-  globalThis.fetch = async () => new Response(JSON.stringify({ case_status: caseStatus }));
+const HANDED_OVER = "2026-03-04T09:00:00.000Z";
+const PAID = "2026-03-05T10:00:00.000Z";
+
+// The backend answers handover and mark-paid with the new status only; the
+// dates it recorded come with the list.
+function answerWith(caseStatus, recorded) {
+  globalThis.fetch = async (url, { method }) => {
+    if (method === "POST") return new Response(JSON.stringify({ case_status: caseStatus }));
+    if (!recorded) return new Response("{}", { status: 500 });
+    assert.match(String(url), /search=RX-TEST/);
+    const others = { id: "other", item_type: "prescription_medication", created_at: PAID };
+    const row = { id: "a1", item_type: "prescription_medication", ...recorded };
+    return new Response(JSON.stringify({ count: 2, next: null, previous: null, results: [others, row] }));
+  };
 }
 
-test("handover returns the same item with its new status", async () => {
-  answerWith("open");
-  const updated = await assignments.handoverItem(item, "cooperative");
-  assert.ok(updated.receivedAt instanceof Date);
-  assert.deepEqual(
-    { ...updated, receivedAt: null },
-    { ...item, caseStatus: "open", paymentMode: "cooperative" },
-  );
+test("handover shows the date the backend recorded, not the computer's", async () => {
+  answerWith("open", { received_at: HANDED_OVER });
+  assert.deepEqual(await assignments.handoverItem(item, "cooperative"), {
+    ...item,
+    caseStatus: "open",
+    paymentMode: "cooperative",
+    receivedAt: new Date(HANDED_OVER),
+  });
 });
 
-test("mark paid returns the same item with its new status", async () => {
-  answerWith("closed");
-  const open = { ...item, caseStatus: "open", paymentMode: "cooperative", receivedAt: new Date() };
-  const updated = await assignments.markPaid(open);
-  assert.ok(updated.paidAt instanceof Date);
-  assert.deepEqual({ ...updated, paidAt: null }, { ...open, caseStatus: "closed" });
+test("mark paid shows the date the backend recorded, not the computer's", async () => {
+  answerWith("closed", { received_at: HANDED_OVER, paid_at: PAID });
+  const open = { ...item, caseStatus: "open", paymentMode: "cooperative", receivedAt: new Date(HANDED_OVER) };
+  assert.deepEqual(await assignments.markPaid(open), {
+    ...open,
+    caseStatus: "closed",
+    paidAt: new Date(PAID),
+  });
+});
+
+test("a recorded handover still succeeds when its date cannot be read back", async () => {
+  answerWith("open", null);
+  const updated = await assignments.handoverItem(item, "cooperative");
+  assert.equal(updated.caseStatus, "open");
+  assert.equal(updated.receivedAt, null);
 });
 
 test("local development talks to a local backend", () => {
